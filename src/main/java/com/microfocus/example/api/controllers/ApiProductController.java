@@ -42,6 +42,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.apache.commons.io.FilenameUtils;
+
 import javax.validation.Valid;
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -205,7 +207,8 @@ public class ApiProductController {
             throw new ProductNotFoundException("Product with UUID: " + id.toString() + " does not exist.");
         Optional<Product> product = productService.findProductById(id);
         MediaType contentType = MediaType.IMAGE_JPEG;
-        InputStream in = getClass().getResourceAsStream("/static/img/products/"+product.get().getImage());
+        String imageName = FilenameUtils.getName(product.get().getImage());
+        InputStream in = getClass().getResourceAsStream("/static/img/products/"+imageName);
         if (in == null) {
             log.error("Could not find resource /static/img/products/{}", product.get().getImage());
             return ResponseEntity.notFound().build();
