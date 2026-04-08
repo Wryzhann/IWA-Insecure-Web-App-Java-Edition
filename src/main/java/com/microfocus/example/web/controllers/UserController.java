@@ -611,18 +611,39 @@ public class UserController extends AbstractBaseController {
         return ResponseEntity.notFound().build();
     }
     
+    // Allowlist of permitted domains for SSRF protection
+    private static final List<String> ALLOWED_HOSTS = List.of(
+        "example.com",
+        "api.example.com"
+    );
+
     @GetMapping("/ssrf")
     public String ssrfExploit(Model model, @Param("url") String url) {
-    	
+
     	if (Objects.isNull(url) || url.isEmpty())
     		return "user/ssrf";
-    	
-    	
+
+
     	URL urlLoc;
 		try {
 			urlLoc = new URL(url);
+
+			// Validate protocol - only allow http and https
+			String protocol = urlLoc.getProtocol().toLowerCase();
+			if (!protocol.equals("http") && !protocol.equals("https")) {
+				model.addAttribute("error", "Only HTTP and HTTPS protocols are allowed");
+				return "user/ssrf";
+			}
+
+			// Validate host against allowlist to prevent SSRF
+			String host = urlLoc.getHost().toLowerCase();
+			if (!ALLOWED_HOSTS.contains(host)) {
+				model.addAttribute("error", "The specified host is not in the allowed list");
+				return "user/ssrf";
+			}
+
 	        URLConnection connection = urlLoc.openConnection();
-	        try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {		        	
+	        try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
 		        String body = reader.lines().collect(Collectors.joining());
 		        model.addAttribute("urlcontent", body);
 		        model.addAttribute("url", url);
