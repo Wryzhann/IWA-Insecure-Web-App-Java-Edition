@@ -24,6 +24,7 @@ import com.microfocus.example.entity.Product;
 import com.microfocus.example.exception.ServerErrorException;
 import com.microfocus.example.service.ProductService;
 
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -152,7 +153,8 @@ public class ProductController extends AbstractBaseController {
 
         log.debug("Using data directory: " + dataDir.getAbsolutePath());
         String fileBasePath = dataDir.getAbsolutePath() + File.separatorChar + productId.toString() + File.separatorChar;
-        Path path = Paths.get(fileBasePath + fileName);
+        String sanitizedFileName = FilenameUtils.getName(fileName);
+        Path path = Paths.get(fileBasePath + sanitizedFileName);
         try {
             resource = new UrlResource(path.toUri());
         } catch (MalformedURLException e) {
