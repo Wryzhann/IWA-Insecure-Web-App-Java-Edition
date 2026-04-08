@@ -20,8 +20,10 @@ jobs:
     steps:
       # Log message when PR title starts with "security"
       - name: Check PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          title="${{ github.event.pull_request.title }}"
+          title="$PR_TITLE"
           if [[ $title =~ ^security ]]; then
           echo "PR title starts with 'security'"
-          fi  
+          fi
