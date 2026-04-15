@@ -408,9 +408,32 @@ public class UserController extends AbstractBaseController {
     @PostMapping("/messages/delete/{id}")
     public String userDeleteMessage(@PathVariable("id") UUID messageId,
                               Model model, Principal principal) {
-        userService.deleteMessageById(messageId);
-        model.addAttribute("message", "Successfully deleted message!");
-        model.addAttribute("alertClass", "alert-success");
+        UUID loggedInUserId;
+        if (principal != null) {
+            CustomUserDetails loggedInUser = (CustomUserDetails) ((Authentication) principal).getPrincipal();
+            loggedInUserId = loggedInUser.getId();
+        } else {
+            this.setModelDefaults(model, principal, "not-found");
+            return "user/not-found";
+        }
+        Optional<Message> optionalMessage = userService.findMessageById(messageId);
+        if (optionalMessage.isPresent()) {
+            // does user have permission to delete this message?
+            UUID messageUserId = optionalMessage.get().getUser().getId();
+            if (!messageUserId.equals(loggedInUserId)) {
+                log.debug("User id: " + loggedInUserId + " trying to delete message for: " + messageUserId);
+                this.setModelDefaults(model, principal, "access-denied");
+                return "user/messages/access-denied";
+            }
+            userService.deleteMessageById(messageId);
+            model.addAttribute("message", "Successfully deleted message!");
+            model.addAttribute("alertClass", "alert-success");
+        } else {
+            model.addAttribute("message", "Message not found!");
+            model.addAttribute("alertClass", "alert-danger");
+            this.setModelDefaults(model, principal, "not-found");
+            return "user/messages/not-found";
+        }
         return "redirect:/user/messages/";
     }
 
