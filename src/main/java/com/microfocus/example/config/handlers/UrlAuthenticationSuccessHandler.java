@@ -101,8 +101,8 @@ public class UrlAuthenticationSuccessHandler implements AuthenticationSuccessHan
         if (isAdmin) {
             targetUrl = "/admin";
         } else if (isUser) {
-            log.debug("targetPath=" + targetPath);
-            log.debug("targetUrl=" + targetUrl);
+            log.debug("targetPath={}", sanitizeForLog(targetPath));
+            log.debug("targetUrl={}", sanitizeForLog(targetUrl));
             if (targetUrl.contains("?")) targetUrl = targetUrl.substring(0, targetUrl.indexOf("?"));
             if (targetPath.endsWith("/cart")) {
                 targetUrl = targetUrl.replace("/cart", "/cart/checkout");
@@ -119,11 +119,11 @@ public class UrlAuthenticationSuccessHandler implements AuthenticationSuccessHan
         }
 
         if (response.isCommitted()) {
-            log.debug("Response has already been committed. Unable to redirect to "+ targetUrl);
+            log.debug("Response has already been committed. Unable to redirect to {}", sanitizeForLog(targetUrl));
             return;
         }
 
-        log.debug("Redirecting to: " + targetUrl);
+        log.debug("Redirecting to: {}", sanitizeForLog(targetUrl));
         redirectStrategy.sendRedirect(request, response, targetUrl);
     }
 
@@ -141,5 +141,12 @@ public class UrlAuthenticationSuccessHandler implements AuthenticationSuccessHan
 
     public void setRedirectStrategy(RedirectStrategy redirectStrategy) {
         this.redirectStrategy = redirectStrategy;
+    }
+
+    private String sanitizeForLog(String input) {
+        if (input == null) {
+            return null;
+        }
+        return input.replaceAll("[\\r\\n\\t]", "_");
     }
 }
